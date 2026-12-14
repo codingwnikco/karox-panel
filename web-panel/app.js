@@ -56,7 +56,10 @@ function showLoginError(msg) {
 }
 
 document.getElementById('btn-login').addEventListener('click', async () => {
-    const url = document.getElementById('login-url').value.trim().replace(/\/+$/, '');
+    let url = document.getElementById('login-url').value.trim().replace(/\/+$/, '');
+    if (url && !/^https?:\/\//i.test(url)) {
+        url = 'http://' + url;
+    }
     const username = document.getElementById('login-user').value.trim();
     const password = document.getElementById('login-pass').value;
     if (!url || !username || !password) return showLoginError('Vyplň URL servera, jméno i heslo.');
