@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KaroX AC — Made by nikco | Online Web Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div id="wp-login-screen" class="wp-login-screen">
+        <div class="wp-login-card">
+            <div class="wp-login-head">
+                <img src="./logo.png" class="wp-logo-img" alt="KaroX AC">
+                <div>
+                    <div class="wp-title">KAROX AC</div>
+                    <div class="wp-sub">Made by nikco • Admin Přihlášení</div>
+                </div>
+            </div>
+            <div id="login-error" class="wp-login-err"></div>
+            <div>
+                <label style="display:block;font-size:11px;font-weight:700;color:#9bb0b1;margin-bottom:5px;">FiveM Server URL</label>
+                <input type="text" id="login-url" class="wp-input" style="width:100%;" placeholder="http://tvoja-ip:30120/karox-ac">
+            </div>
+            <div>
+                <label style="display:block;font-size:11px;font-weight:700;color:#9bb0b1;margin-bottom:5px;">Uživatelské jméno</label>
+                <input type="text" id="login-user" class="wp-input" style="width:100%;" placeholder="nikco">
+            </div>
+            <div>
+                <label style="display:block;font-size:11px;font-weight:700;color:#9bb0b1;margin-bottom:5px;">Heslo</label>
+                <input type="password" id="login-pass" class="wp-input" style="width:100%;" placeholder="••••••••">
+            </div>
+            <button class="wp-btn wp-btn-main" id="btn-login" style="justify-content:center;padding:11px;">
+                <i class="fas fa-right-to-bracket"></i> Přihlásit se
+            </button>
+            <button class="wp-btn" id="btn-login-demo" style="justify-content:center;">
+                <i class="fas fa-flask"></i> Otevřít Demo Mode
+            </button>
+        </div>
+    </div>
+
+    <div class="wp-shell" id="wp-app-shell" style="display:none;">
+        <aside class="wp-sidebar">
+            <div class="wp-brand">
+                <img src="./logo.png" class="wp-logo-img" alt="KaroX AC">
+                <div>
+                    <div class="wp-title">KAROX AC</div>
+                    <div class="wp-sub" id="conn-badge">Made by nikco • Demo</div>
+                </div>
+            </div>
+            <nav class="wp-nav">
+                <button class="wp-nav-btn active" data-pane="live"><i class="fas fa-radar"></i> Live Monitoring</button>
+                <button class="wp-nav-btn" data-pane="detections"><i class="fas fa-sliders"></i> Detections</button>
+                <button class="wp-nav-btn" data-pane="lookup"><i class="fas fa-magnifying-glass"></i> Lookup & Replay</button>
+                <button class="wp-nav-btn" data-pane="whitelist"><i class="fas fa-user-shield"></i> Bans & TX Whitelist</button>
+            </nav>
+            <div style="font-size:11px; color:#8ca3a4;">
+                KaroX AC • Made by nikco<br>GitHub Pages Live Panel
+            </div>
+        </aside>
+
+        <main class="wp-main">
+            <div class="wp-topbar">
+                <div class="wp-conn-group">
+                    <span style="font-size:12px;font-weight:700;color:var(--sh-second);" id="logged-user-lbl"><i class="fas fa-user-shield"></i> Přihlášen: nikco</span>
+                    <input type="text" id="srv-url" class="wp-input" style="min-width:240px;" placeholder="http://your-server-ip:30120/karox-ac">
+                    <input type="password" id="srv-key" class="wp-input" style="min-width:160px;" placeholder="X-API-Key">
+                    <button class="wp-btn wp-btn-main" id="btn-connect"><i class="fas fa-plug"></i> Connect</button>
+                    <button class="wp-btn" id="btn-demo"><i class="fas fa-flask"></i> Demo</button>
+                </div>
+                <div style="display:flex;gap:8px;">
+                    <button class="wp-btn" id="btn-sync"><i class="fas fa-rotate"></i> Sync</button>
+                    <button class="wp-btn wp-btn-danger" id="btn-logout"><i class="fas fa-right-from-bracket"></i> Odhlásit</button>
+                </div>
+            </div>
+
+            <div class="wp-kpis">
+                <div class="wp-kpi"><div class="wp-kpi-lbl">Online Players</div><div class="wp-kpi-val" id="kpi-players">0</div></div>
+                <div class="wp-kpi"><div class="wp-kpi-lbl">Total Flags</div><div class="wp-kpi-val" id="kpi-logs">0</div></div>
+                <div class="wp-kpi"><div class="wp-kpi-lbl">Active Bans</div><div class="wp-kpi-val" id="kpi-bans">0</div></div>
+                <div class="wp-kpi"><div class="wp-kpi-lbl">TX Whitelist</div><div class="wp-kpi-val" id="kpi-tx">ON</div></div>
+            </div>
+
+            <!-- LIVE MONITORING -->
+            <section class="wp-pane active" id="pane-live">
+                <div class="wp-grid-2">
+                    <div class="wp-card">
+                        <div class="wp-card-title"><span><i class="fas fa-bolt"></i> Live Detections</span></div>
+                        <div class="wp-list" id="wp-logs"></div>
+                    </div>
+                    <div class="wp-card">
+                        <div class="wp-card-title"><span><i class="fas fa-users"></i> Online Players</span></div>
+                        <div class="wp-list" id="wp-players"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- DETECTIONS -->
+            <section class="wp-pane" id="pane-detections">
+                <div class="wp-card">
+                    <div class="wp-card-title">
+                        <span><i class="fas fa-sliders"></i> Detection Modules (Warn / Kick / Ban)</span>
+                        <button class="wp-btn wp-btn-main" id="btn-save-dets"><i class="fas fa-save"></i> Save to Server</button>
+                    </div>
+                    <div class="wp-list" id="wp-detections"></div>
+                </div>
+            </section>
+
+            <!-- LOOKUP & REPLAY -->
+            <section class="wp-pane" id="pane-lookup">
+                <div class="wp-card">
+                    <div class="wp-card-title"><span><i class="fas fa-magnifying-glass"></i> Player Lookup & Session Replay</span></div>
+                    <div style="display:flex; gap:8px; margin-bottom:12px;">
+                        <input type="text" id="wp-lookup-q" class="wp-input" style="flex:1;" placeholder="Search by player name, ID, license, discord...">
+                        <button class="wp-btn wp-btn-main" id="btn-wp-lookup"><i class="fas fa-search"></i> Search</button>
+                    </div>
+                    <div id="wp-replay-box" style="display:none; margin-bottom:14px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-size:12px; font-weight:700;">
+                            <span>10s Záznam: <span id="wp-replay-name">-</span></span>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <button class="wp-btn wp-btn-sm wp-btn-main" id="btn-wp-play"><i class="fas fa-play"></i> Play 10s</button>
+                                <span id="wp-replay-info" style="color:var(--sh-second);"></span>
+                            </div>
+                        </div>
+                        <div id="wp-ss-wrap" style="display:none; margin-bottom:8px;">
+                            <img id="wp-ss-img" src="" alt="Screenshot" style="width:100%; max-height:240px; object-fit:contain; border-radius:10px; border:1px solid var(--sh-border); background:#090c10;">
+                        </div>
+                        <canvas id="wp-replay-canvas" class="wp-canvas" width="900" height="200"></canvas>
+                        <input type="range" id="wp-replay-slider" style="width:100%; accent-color:var(--sh-main); margin-top:8px;" min="0" max="0" value="0">
+                    </div>
+                    <div class="wp-list" id="wp-lookup-res"></div>
+                </div>
+            </section>
+
+            <!-- BANS & TX WHITELIST -->
+            <section class="wp-pane" id="pane-whitelist">
+                <div class="wp-card">
+                    <div class="wp-card-title">
+                        <span><i class="fas fa-user-shield"></i> TX Whitelist (txAdmin & Staff Bypass)</span>
+                        <label class="adm-switch">
+                            <input type="checkbox" id="wp-tx-toggle" checked>
+                            <span class="adm-slider"></span>
+                        </label>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-bottom:10px;">
+                        <input type="text" id="wp-tx-input" class="wp-input" style="flex:1;" placeholder="license:xxxx or discord:xxxx">
+                        <button class="wp-btn wp-btn-main" id="btn-wp-tx-add"><i class="fas fa-plus"></i> Add Identifier</button>
+                    </div>
+                    <div class="wp-list" id="wp-tx-list"></div>
+                </div>
+                <div class="wp-card">
+                    <div class="wp-card-title"><span><i class="fas fa-gavel"></i> Active Bans</span></div>
+                    <div class="wp-list" id="wp-bans-list"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="ac-modal-backdrop" id="wp-player-modal">
+        <div class="ac-modal" style="width:620px;max-height:85vh;overflow-y:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div style="font-size:15px;font-weight:800;color:var(--sh-second);" id="wpm-title">Detail hráče</div>
+                <button class="wp-btn wp-btn-sm" id="wpm-close"><i class="fas fa-times"></i></button>
+            </div>
+            <div style="font-size:12px;color:#9bb0b1;" id="wpm-meta"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;" id="wpm-actions"></div>
+            <div class="wp-section-title"><i class="fas fa-fingerprint"></i> Identifikátory & HWID (Copy)</div>
+            <div class="wp-list" id="wpm-ids"></div>
+            <div class="wp-section-title"><i class="fas fa-clock-rotate-left"></i> Záznamy detekcí hráče</div>
+            <div class="wp-list" id="wpm-logs"></div>
+        </div>
+    </div>
+
+    <div class="ac-modal-backdrop" id="wp-reason-modal">
+        <div class="ac-modal">
+            <div style="font-size:15px;font-weight:800;color:var(--sh-second);" id="wp-modal-title">Potvrdit akci</div>
+            <div style="font-size:12px;color:#9bb0b1;" id="wp-modal-sub">Zadej důvod:</div>
+            <input type="text" id="wp-modal-input" class="wp-input" placeholder="Např. Cheating / Speedhack / Porušení pravidel...">
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button class="wp-btn" id="wp-modal-cancel">Zrušit</button>
+                <button class="wp-btn wp-btn-main" id="wp-modal-confirm">Potvrdit</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
