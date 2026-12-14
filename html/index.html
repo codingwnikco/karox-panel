@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KaroX AC — Made by nikco</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="shop-preview-bar">
+        <button class="shop-prev-btn" id="btn-preview-toggle">
+            <i class="fas fa-shield-halved"></i> Toggle AntiCheat Panel
+        </button>
+    </div>
+
+    <div id="ac-toast-container"></div>
+
+    <div id="shop-panel" class="is-manager">
+        <div class="shop-header">
+            <div class="shop-brand">
+                <img id="ac-logo-img" src="./logo.png" class="shop-logo" alt="KaroX AC">
+                <div>
+                    <div class="shop-title" id="ac-brand-name">KAROX AC</div>
+                    <div class="shop-subtitle" id="ac-brand-sub">Made by nikco • Live Protection & TX Whitelist</div>
+                </div>
+            </div>
+            <div class="shop-header-right">
+                <div class="shop-balances">
+                    <div class="shop-bal-pill"><i class="fas fa-users"></i> <span id="pill-players">0 Online</span></div>
+                    <div class="shop-bal-pill"><i class="fas fa-triangle-exclamation"></i> <span id="pill-logs">0 Flags</span></div>
+                    <div class="shop-bal-pill"><i class="fas fa-user-shield"></i> <span id="pill-tx">TX WL: ON</span></div>
+                </div>
+                <button class="shop-close-btn" id="btn-close"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+
+        <div id="view-admin" class="shop-view">
+            <div class="adm-tabs">
+                <button class="adm-tab active" data-tab="live"><i class="fas fa-radar"></i> Live Monitor</button>
+                <button class="adm-tab" data-tab="detections"><i class="fas fa-sliders"></i> Detections</button>
+                <button class="adm-tab" data-tab="lookup"><i class="fas fa-magnifying-glass"></i> Lookup & Replay</button>
+                <button class="adm-tab" data-tab="whitelist"><i class="fas fa-user-shield"></i> Bans & TX WL</button>
+                <button class="adm-tab" data-tab="settings"><i class="fas fa-globe"></i> Limits & Web</button>
+            </div>
+
+            <div class="adm-scroll">
+                <!-- TAB 1: LIVE MONITOR -->
+                <div class="adm-tab-pane active" id="tab-live">
+                    <div class="adm-2col">
+                        <div class="adm-row">
+                            <label><i class="fas fa-bolt"></i> Recent Detections</label>
+                            <div class="ac-list" id="live-logs-list"></div>
+                        </div>
+                        <div class="adm-row">
+                            <label><i class="fas fa-users"></i> Online Players</label>
+                            <div class="ac-list" id="live-players-list"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: DETECTIONS CONFIG -->
+                <div class="adm-tab-pane" id="tab-detections">
+                    <div class="adm-row">
+                        <div class="adm-toggle-row">
+                            <div class="adm-lbl"><i class="fas fa-flask"></i> Tip: Use <strong>WARN</strong> mode first to spot false positives from safezones or custom scripts.</div>
+                        </div>
+                    </div>
+                    <div id="detections-container" class="ac-list"></div>
+                </div>
+
+                <!-- TAB 3: LOOKUP & SESSION REPLAY -->
+                <div class="adm-tab-pane" id="tab-lookup">
+                    <div class="adm-row">
+                        <label>Player Lookup (Name, ID, License, Discord)</label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="text" id="lookup-input" class="adm-input" placeholder="Search player or identifier...">
+                            <button class="adm-btn adm-btn-accent" id="btn-lookup"><i class="fas fa-search"></i> Search</button>
+                        </div>
+                    </div>
+                    <div class="adm-row" id="replay-box" style="display:none;">
+                        <div class="adm-toggle-row" style="margin-bottom:8px;">
+                            <div class="adm-lbl"><i class="fas fa-film"></i> 10s Záznam: <span id="replay-player-name">-</span></div>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <button class="adm-btn adm-btn-sm adm-btn-accent" id="btn-replay-play"><i class="fas fa-play"></i> Play 10s</button>
+                                <span class="ac-badge ac-badge-warn" id="replay-frame-info">Frame 0 / 0</span>
+                            </div>
+                        </div>
+                        <div id="replay-screenshot-wrap" style="display:none; margin-bottom:8px;">
+                            <img id="replay-screenshot-img" src="" alt="Screenshot" style="width:100%; max-height:220px; object-fit:contain; border-radius:10px; border:1px solid rgba(14,200,194,0.3); background:#090c10;">
+                        </div>
+                        <canvas id="replay-canvas" class="ac-replay-canvas" width="880" height="170"></canvas>
+                        <input type="range" id="replay-slider" class="adm-range" min="0" max="0" value="0" style="margin-top:8px;">
+                    </div>
+                    <div class="adm-row">
+                        <label>Results</label>
+                        <div class="ac-list" id="lookup-results"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 4: BANS & TX WHITELIST -->
+                <div class="adm-tab-pane" id="tab-whitelist">
+                    <div class="adm-row">
+                        <div class="adm-toggle-row">
+                            <div class="adm-lbl"><i class="fas fa-user-shield"></i> TX Whitelist Bypass (OFF = Detekuje aj teba / nikco test mód)</div>
+                            <label class="adm-switch">
+                                <input type="checkbox" id="tx-wl-toggle" checked>
+                                <span class="adm-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="adm-row">
+                        <label>Add Manual Identifier to TX Whitelist (license:, discord:, steam:)</label>
+                        <div style="display:flex; gap:8px;">
+                            <input type="text" id="tx-id-input" class="adm-input" placeholder="license:xxxxxxxxxxxxxxxxxxxxxxxx">
+                            <button class="adm-btn adm-btn-accent" id="btn-tx-add"><i class="fas fa-plus"></i> Add</button>
+                        </div>
+                        <div class="ac-list" id="tx-ids-list" style="margin-top:8px;"></div>
+                    </div>
+                    <div class="adm-row">
+                        <label>Active Bans</label>
+                        <div class="ac-list" id="bans-list"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 5: LIMITS & WEB PANEL -->
+                <div class="adm-tab-pane" id="tab-settings">
+                    <div class="adm-row">
+                        <label>Detection Limits</label>
+                        <div class="adm-3col">
+                            <div><label>Max Health</label><input type="number" id="lim-health" class="adm-input"></div>
+                            <div><label>Max Armor</label><input type="number" id="lim-armor" class="adm-input"></div>
+                            <div><label>Max Foot Speed (m/s)</label><input type="number" step="0.5" id="lim-foot" class="adm-input"></div>
+                            <div><label>Max Vehicle Speed (m/s)</label><input type="number" step="1" id="lim-veh" class="adm-input"></div>
+                            <div><label>Max Teleport Dist (m)</label><input type="number" step="1" id="lim-tp" class="adm-input"></div>
+                            <div><label>Entity Spawn Limit (/5s)</label><input type="number" id="lim-spawn" class="adm-input"></div>
+                        </div>
+                    </div>
+                    <div class="adm-row">
+                        <label>Discord Webhook URL</label>
+                        <input type="text" id="set-webhook" class="adm-input" placeholder="https://discord.com/api/webhooks/...">
+                    </div>
+                </div>
+            </div>
+
+            <div class="adm-footer">
+                <button class="adm-foot-btn adm-foot-dark" id="btn-refresh"><i class="fas fa-rotate"></i> Refresh Data</button>
+                <button class="adm-foot-btn adm-foot-main" id="adm-btn-save"><i class="fas fa-save"></i> Save Configuration</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="ac-modal-backdrop" id="player-modal">
+        <div class="ac-modal" style="width:620px; max-height:85vh; overflow-y:auto;">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <div class="ac-modal-title" id="pm-title"><i class="fas fa-user"></i> Detail hráče</div>
+                <button class="shop-close-btn" id="pm-close"><i class="fas fa-times"></i></button>
+            </div>
+            <div style="font-size:12px; color:#9bb0b1;" id="pm-meta"></div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;" id="pm-actions"></div>
+            <div class="ac-section-title"><i class="fas fa-fingerprint"></i> Identifikátory & HWID (klikni pro kopírování)</div>
+            <div class="ac-list" id="pm-ids"></div>
+            <div class="ac-section-title"><i class="fas fa-clock-rotate-left"></i> Záznamy detekcí hráče</div>
+            <div class="ac-list" id="pm-logs"></div>
+        </div>
+    </div>
+
+    <div class="ac-modal-backdrop" id="reason-modal">
+        <div class="ac-modal">
+            <div class="ac-modal-title" id="reason-modal-title">Potvrdit akci</div>
+            <div style="font-size:12px; color:#9bb0b1;" id="reason-modal-sub">Zadej důvod:</div>
+            <input type="text" id="reason-modal-input" class="adm-input" placeholder="Např. Cheating / Speedhack / Porušení pravidel...">
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+                <button class="adm-btn" id="reason-modal-cancel">Zrušit</button>
+                <button class="adm-btn adm-btn-accent" id="reason-modal-confirm">Potvrdit</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
